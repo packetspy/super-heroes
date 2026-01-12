@@ -1,0 +1,70 @@
+name: superHeroChallenge
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: superhero_sqlserver
+    environment:
+      SA_PASSWORD: "4bgXt6NwsQ&LkPvK"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "5433:1433"
+    networks:
+      - superhero_network
+    volumes:
+      - data:/var/opt/mssql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '4bgXt6NwsQ&LkPvK' -C -Q 'SELECT 1'",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: superhero_backend
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=superhero_sqlserver,1433;Database=SuperHeroDb;User Id=sa;Password=4bgXt6NwsQ&LkPvK;Trust Server Certificate=True
+      - DatabaseMode=sqlserver
+    ports:
+      - "7000:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - superhero_network
+    volumes:
+      - ./backend/logs:/app/logs
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: superhero_frontend
+    environment:
+      - VITE_API_BASE_URL=http://localhost:7000
+      - VITE_SUFFIX_URL=api
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - superhero_network
+
+volumes:
+  data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data
+
+networks:
+  superhero_network:
+    driver: bridge
