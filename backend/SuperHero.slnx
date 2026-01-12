@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SuperHero.Api/SuperHero.Api.csproj" />
+    <Project Path="src/SuperHero.Application/SuperHero.Application.csproj"
+      Id="8e0c6efd-7382-4fb8-b140-56024f9e7ff5" />
+    <Project Path="src/SuperHero.Domain/SuperHero.Domain.csproj"
+      Id="0e7ee003-cf7a-4302-b57a-c48fc41ff498" />
+    <Project Path="src/SuperHero.Infra/SuperHero.Infra.csproj"
+      Id="d19739f9-7746-40ef-a8e0-478b4f18ac3f" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/SuperHero.Test/SuperHero.Test.csproj"
+      Id="a3b79114-a28d-4541-94d6-c541cf7c7c38" />
+  </Folder>
+</Solution>
